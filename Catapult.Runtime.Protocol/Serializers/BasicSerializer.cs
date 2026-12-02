@@ -78,6 +78,20 @@ namespace Catapult.Runtime.Protocol.Serializers
                             }
                         }
                     }
+                    else if (prop.PropertyType.IsArray)
+                    {
+                        var curr = (Array?)prop.GetValue(inst);
+                        var next = (Array)res!;
+
+                        var currLength = curr?.Length ?? 0;
+                        var newArr = Array.CreateInstance(prop.PropertyType.GetElementType()!, currLength + next.Length);
+
+                        if (curr != null) Array.Copy(curr, newArr, currLength);
+
+                        Array.Copy(next, 0, newArr, currLength, next.Length);
+
+                        prop.SetValue(inst, newArr);
+                    }
                     else
                     {
                         prop.SetValue(inst, res);
@@ -170,18 +184,12 @@ namespace Catapult.Runtime.Protocol.Serializers
                     if (type.IsArray)
                     {
                         var elemType = type.GetElementType()!;
-                        var arrRes = new List<object?>();
 
-                        int field;
-                        while ((field = reader.ReadFieldHeader()) > 0)
-                        {
-                            if (ReadValue(elemType, out var item, reader))
-                                arrRes.Add(item);
-                        }
+                        if (!ReadValue(elemType, out var item, reader))
+                            return false;
 
-                        var arr = Array.CreateInstance(elemType, arrRes.Count);
-                        for (int i = 0; i < arrRes.Count; i++)
-                            arr.SetValue(arrRes[i], i);
+                        var arr = Array.CreateInstance(elemType, 1);
+                        arr.SetValue(item, 0);
 
                         res = arr;
                         return true;
