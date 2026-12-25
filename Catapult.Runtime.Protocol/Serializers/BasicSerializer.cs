@@ -42,6 +42,8 @@ namespace Catapult.Runtime.Protocol.Serializers
 
                 if (ReadValue(prop.PropertyType, out var res, reader))
                 {
+                    if (!prop.CanWrite) continue;
+
                     if (typeof(IList).IsAssignableFrom(prop.PropertyType) && prop.PropertyType.IsGenericType)
                     {
                         var currList = (IList?)prop.GetValue(inst);
