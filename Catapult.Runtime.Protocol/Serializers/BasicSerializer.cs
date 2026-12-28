@@ -239,7 +239,7 @@ namespace Catapult.Runtime.Protocol.Serializers
                             }
 
                             ProtoReader.EndSubItem(token, reader);
-                            dict.Add(k, v);
+                            if (k != null) dict.Add(k, v);
                             res = dict;
                             return true;
                         }
